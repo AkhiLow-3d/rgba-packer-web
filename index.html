@@ -2,48 +2,214 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <title>RGBA Channel Packer (試作)</title>
+  <title>RGBA Channel Packer (Drag & Drop + Preview)</title>
   <style>
-    body { font-family: sans-serif; max-width: 720px; margin: 20px auto; }
+    body { font-family: sans-serif; max-width: 900px; margin: 20px auto; }
     h1 { font-size: 20px; }
-    .row { margin-bottom: 10px; }
-    label { display: block; margin-bottom: 4px; }
+    .row { margin-bottom: 16px; }
+    .channel {
+      border: 1px solid #ccc;
+      padding: 8px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .channel-info {
+      flex: 1 1 auto;
+    }
+    label { display: block; margin-bottom: 4px; font-weight: bold; }
     input[type="file"] { width: 100%; }
+    .dropzone {
+      border: 2px dashed #888;
+      border-radius: 4px;
+      padding: 8px;
+      text-align: center;
+      font-size: 12px;
+      color: #555;
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+    .dropzone.dragover {
+      border-color: #007bff;
+      background: #f0f7ff;
+    }
+    .preview-wrapper {
+      width: 120px;
+      text-align: center;
+      font-size: 12px;
+    }
+    .preview-wrapper img {
+      max-width: 100%;
+      max-height: 120px;
+      border: 1px solid #ccc;
+      background: #eee;
+      display: block;
+      margin-bottom: 4px;
+      object-fit: contain;
+    }
     button { padding: 8px 16px; cursor: pointer; }
+    #previewResultWrapper {
+      margin-top: 20px;
+      border-top: 1px solid #ccc;
+      padding-top: 12px;
+    }
+    #previewResult {
+      max-width: 100%;
+      max-height: 256px;
+      border: 1px solid #ccc;
+      background: #eee;
+      display: block;
+    }
   </style>
 </head>
 <body>
-  <h1>RGBA Channel Packer (試作版)</h1>
-  <p>各チャンネル用のグレースケール画像を選んで「パック」すると、RGBAにまとめたPNGをダウンロードします。</p>
+  <h1>RGBA Channel Packer</h1>
+  <p>各チャンネル用のグレースケール画像を指定して、RGBAにパックしたテクスチャを作成します。<br>
+  画像はブラウザ内だけで処理され、サーバーには送信されません。</p>
 
-  <div class="row">
-    <label>R チャンネル（例：Metallic）</label>
-    <input type="file" id="fileR" accept="image/*">
-  </div>
-  <div class="row">
-    <label>G チャンネル（例：AO）</label>
-    <input type="file" id="fileG" accept="image/*">
-  </div>
-  <div class="row">
-    <label>B チャンネル（例：Height）</label>
-    <input type="file" id="fileB" accept="image/*">
-  </div>
-  <div class="row">
-    <label>A チャンネル（例：Smoothness / Roughness）</label>
-    <input type="file" id="fileA" accept="image/*">
+  <!-- 各チャンネルの入力（水平方向レイアウト） -->
+  <div class="channel">
+    <div class="channel-info">
+      <label>R チャンネル（例：Metallic）</label>
+      <div class="dropzone" data-target="R">ここに画像をドラッグ＆ドロップ / クリックして選択</div>
+      <input type="file" id="fileR" accept="image/*">
+      <div id="fileNameR" style="font-size: 12px; color: #555; margin-top: 4px;"></div>
+    </div>
+    <div class="preview-wrapper">
+      <img id="previewR" alt="Rプレビュー（Metallic）">
+      <div>R Preview</div>
+    </div>
   </div>
 
-  <!-- 将来的にここに「Aを反転（Roughness→Smoothness）」みたいなチェックボックスを追加できる -->
+  <div class="channel">
+    <div class="channel-info">
+      <label>G チャンネル（例：AO）</label>
+      <div class="dropzone" data-target="G">ここに画像をドラッグ＆ドロップ / クリックして選択</div>
+      <input type="file" id="fileG" accept="image/*">
+      <div id="fileNameG" style="font-size: 12px; color: #555; margin-top: 4px;"></div>
+    </div>
+    <div class="preview-wrapper">
+      <img id="previewG" alt="Gプレビュー（AO）">
+      <div>G Preview</div>
+    </div>
+  </div>
+
+  <div class="channel">
+    <div class="channel-info">
+      <label>B チャンネル（例：Height）</label>
+      <div class="dropzone" data-target="B">ここに画像をドラッグ＆ドロップ / クリックして選択</div>
+      <input type="file" id="fileB" accept="image/*">
+      <div id="fileNameB" style="font-size: 12px; color: #555; margin-top: 4px;"></div>
+    </div>
+    <div class="preview-wrapper">
+      <img id="previewB" alt="Bプレビュー（Height）">
+      <div>B Preview</div>
+    </div>
+  </div>
+
+  <div class="channel">
+    <div class="channel-info">
+      <label>A チャンネル（例：Smoothness / Roughness）</label>
+      <div class="dropzone" data-target="A">ここに画像をドラッグ＆ドロップ / クリックして選択</div>
+      <input type="file" id="fileA" accept="image/*">
+      <div id="fileNameA" style="font-size: 12px; color: #555; margin-top: 4px;"></div>
+    </div>
+    <div class="preview-wrapper">
+      <img id="previewA" alt="Aプレビュー（Smoothness）">
+      <div>A Preview</div>
+    </div>
+  </div>
+
+  <div class="row">
+    <label>
+      <input type="checkbox" id="invertA">
+      A チャンネルを反転する（Roughness → Smoothness 変換用）
+    </label>
+  </div>
 
   <div class="row">
     <button id="packBtn">パックしてダウンロード</button>
   </div>
 
-  <!-- 結果用キャンバス（画面には見せなくてOK） -->
+  <!-- Packed結果のプレビュー -->
+  <div id="previewResultWrapper">
+    <h2>結果プレビュー</h2>
+    <img id="previewResult" alt="Packed RGBA Preview">
+  </div>
+
+  <!-- 結果用キャンバス（画面には見せない） -->
   <canvas id="resultCanvas" style="display:none;"></canvas>
 
   <script>
-    // File を <img> として読み込むヘルパー
+    // 選択されたファイルを保持する簡易ステート
+    const state = {
+      R: null,
+      G: null,
+      B: null,
+      A: null
+    };
+
+    // ファイルを選択/ドロップしたときの処理
+    function handleFileSelect(channel, file) {
+      if (!file) return;
+      state[channel] = file;
+
+      // ファイル名表示
+      const nameEl = document.getElementById('fileName' + channel);
+      if (nameEl) nameEl.textContent = file.name;
+
+      // プレビュー画像を表示
+      const previewImg = document.getElementById('preview' + channel);
+      if (!previewImg) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        previewImg.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // input[type="file"] 変更時のイベント設定
+    ['R', 'G', 'B', 'A'].forEach(ch => {
+      const input = document.getElementById('file' + ch);
+      input.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        handleFileSelect(ch, file);
+      });
+    });
+
+    // ドラッグ＆ドロップ用のイベント設定
+    document.querySelectorAll('.dropzone').forEach(zone => {
+      const channel = zone.getAttribute('data-target');
+
+      // クリックで input を開く
+      zone.addEventListener('click', () => {
+        const input = document.getElementById('file' + channel);
+        input.click();
+      });
+
+      zone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        zone.classList.add('dragover');
+      });
+
+      zone.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        zone.classList.remove('dragover');
+      });
+
+      zone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        zone.classList.remove('dragover');
+        const file = e.dataTransfer.files[0];
+        if (!file) return;
+        handleFileSelect(channel, file);
+      });
+    });
+
+    // File を <img> として読み込むヘルパー（パック処理用）
     function loadImageFromFile(file) {
       return new Promise((resolve, reject) => {
         if (!file) { resolve(null); return; }
@@ -60,10 +226,10 @@
     }
 
     document.getElementById('packBtn').addEventListener('click', async () => {
-      const fileR = document.getElementById('fileR').files[0];
-      const fileG = document.getElementById('fileG').files[0];
-      const fileB = document.getElementById('fileB').files[0];
-      const fileA = document.getElementById('fileA').files[0];
+      const fileR = state.R;
+      const fileG = state.G;
+      const fileB = state.B;
+      const fileA = state.A;
 
       if (!fileR && !fileG && !fileB && !fileA) {
         alert('少なくとも1枚は画像を指定してください。');
@@ -76,7 +242,6 @@
         const imgB = await loadImageFromFile(fileB);
         const imgA = await loadImageFromFile(fileA);
 
-        // 基準サイズ（R→G→B→Aの順で、最初に見つかった画像サイズを使う）
         const baseImg = imgR || imgG || imgB || imgA;
         const width = baseImg.width;
         const height = baseImg.height;
@@ -86,24 +251,20 @@
         resultCanvas.height = height;
         const resultCtx = resultCanvas.getContext('2d');
 
-        // ワーク用キャンバス（各画像からチャンネルを抜く用）
         const workCanvas = document.createElement('canvas');
         workCanvas.width = width;
         workCanvas.height = height;
         const workCtx = workCanvas.getContext('2d');
 
-        // 画像から「グレースケール値配列」を取り出す（R成分を使用）
         function extractGray(img) {
           if (!img) return null;
           workCtx.clearRect(0, 0, width, height);
-          // サイズが違う画像が来ても、とりあえずフィットさせて描画
           workCtx.drawImage(img, 0, 0, width, height);
           const imgData = workCtx.getImageData(0, 0, width, height);
-          const src = imgData.data; // [r,g,b,a,r,g,b,a,...]
+          const src = imgData.data;
           const gray = new Uint8ClampedArray(width * height);
           for (let i = 0; i < width * height; i++) {
-            // R成分をそのまま使用（グレースケール前提）
-            gray[i] = src[i * 4];
+            gray[i] = src[i * 4]; // Rをそのまま利用（グレースケール前提）
           }
           return gray;
         }
@@ -113,6 +274,8 @@
         const dataB = extractGray(imgB);
         const dataA = extractGray(imgA);
 
+        const invertA = document.getElementById('invertA').checked;
+
         const resultImgData = resultCtx.createImageData(width, height);
         const dst = resultImgData.data;
 
@@ -120,13 +283,22 @@
           dst[i * 4 + 0] = dataR ? dataR[i] : 0;   // R
           dst[i * 4 + 1] = dataG ? dataG[i] : 0;   // G
           dst[i * 4 + 2] = dataB ? dataB[i] : 0;   // B
-          dst[i * 4 + 3] = dataA ? dataA[i] : 255; // A（未指定なら不透明）
+
+          let aVal = dataA ? dataA[i] : 255;
+          if (invertA) {
+            aVal = 255 - aVal; // 反転（Roughness → Smoothness）
+          }
+          dst[i * 4 + 3] = aVal; // A
         }
 
         resultCtx.putImageData(resultImgData, 0, 0);
 
-        // PNGとしてダウンロード
+        // プレビュー用に表示
         const url = resultCanvas.toDataURL('image/png');
+        const previewResult = document.getElementById('previewResult');
+        previewResult.src = url;
+
+        // PNGとしてダウンロード
         const a = document.createElement('a');
         a.href = url;
         a.download = 'packed_rgba.png';
